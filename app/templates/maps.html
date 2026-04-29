@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Maps & Directions{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-3">📍 Get Directions</h2>
+    <div class="row mb-3">
+        <div class="col-md-5">
+            <input type="text" id="origin" class="form-control" placeholder="Start (e.g., Main Gate)">
+        </div>
+        <div class="col-md-5">
+            <input type="text" id="destination" class="form-control" placeholder="Go to (e.g., CS Building)">
+        </div>
+        <div class="col-md-2">
+            <button id="get-directions" class="btn btn-primary w-100">Get Route</button>
+        </div>
+    </div>
+    <div id="map" style="height: 500px; width: 100%; border-radius: 8px;"></div>
+    <div id="directions-panel" class="mt-3"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Google Maps JS with callback -->
+<script src="https://maps.googleapis.com/maps/api/js?key={{ config.GOOGLE_MAPS_API_KEY }}&libraries=places&callback=initMap" async defer></script>
+<script src="{{ url_for('static', filename='js/maps.js') }}"></script>
+{% endblock %}

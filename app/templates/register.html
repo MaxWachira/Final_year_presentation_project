@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Register - {{ config.APP_NAME }}{% endblock %}
+
+{% block styles %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h2>Create Account</h2>
+            <p>Join us to start uploading and chatting</p>
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Register Form -->
+        <form method="POST" action="{{ url_for('auth.register') }}" class="auth-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="username" name="username" class="form-control" 
+                           placeholder="Choose a username" required 
+                           value="{{ request.form.get('username', '') }}">
+                </div>
+                <small class="text-muted">Letters, numbers, underscores. No numbers only.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="email" name="email" class="form-control" 
+                           placeholder="Enter your email" required
+                           value="{{ request.form.get('email', '') }}">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="password" name="password" class="form-control" 
+                           placeholder="Create a password" required>
+                    <button type="button" class="toggle-password" onclick="togglePassword('password')">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <small class="text-muted">Min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special char.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="confirm_password">Confirm Password</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="confirm_password" name="confirm_password" class="form-control" 
+                           placeholder="Confirm your password" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="role">Account Type</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-user-tag"></i>
+                    <select id="role" name="role" class="form-control" onchange="toggleAdminKey()">
+                        <option value="user" {% if request.form.get('role') == 'user' %}selected{% endif %}>Standard User</option>
+                        <option value="admin" {% if request.form.get('role') == 'admin' %}selected{% endif %}>Administrator</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Admin Key Field (Hidden by default) -->
+            <div class="form-group" id="admin-key-group" style="display: none;">
+                <label for="admin_key">Admin Registration Key</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-key"></i>
+                    <input type="password" id="admin_key" name="admin_key" class="form-control" 
+                           placeholder="Enter secret admin key">
+                </div>
+                <small class="text-danger">Required for admin accounts.</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Already have an account? <a href="{{ url_for('auth.login') }}">Sign in here</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+    function togglePassword(inputId) {
+        const input = document.getElementById(inputId);
+        const icon = input.nextElementSibling.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+
+    function toggleAdminKey() {
+        const role = document.getElementById('role').value;
+        const adminKeyGroup = document.getElementById('admin-key-group');
+        const adminKeyInput = document.getElementById('admin_key');
+        
+        if (role === 'admin') {
+            adminKeyGroup.style.display = 'block';
+            adminKeyInput.required = true;
+        } else {
+            adminKeyGroup.style.display = 'none';
+            adminKeyInput.required = false;
+            adminKeyInput.value = ''; // Clear value if switching back
+        }
+    }
+
+    // Initialize on load in case of form resubmission
+    document.addEventListener('DOMContentLoaded', toggleAdminKey);
+</script>
+{% endblock %}

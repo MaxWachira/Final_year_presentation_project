@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Campus Scope{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section text-center py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold mb-3">Smart Chat Assistant</h1>
+                <p class="lead text-muted mb-4">
+                    
+                </p>
+                
+                {% if current_user.is_authenticated %}
+                    <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+                        <a href="{{ url_for('search.search_views.chat_page') }}" class="btn btn-primary btn-lg px-4 gap-3">
+                            <i class="fas fa-comments"></i> Start Chatting
+                        </a>
+                        <a href="{{ url_for('upload_views.upload_page') }}" class="btn btn-outline-secondary btn-lg px-4">
+                            <i class="fas fa-upload"></i> Visit Admin Page
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg px-4 gap-3">
+                            <i class="fas fa-user-plus"></i> Get Started
+                        </a>
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary btn-lg px-4">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section py-5  ">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">How It Works</h2>
+            <p class="text-muted">Three simple steps to get started</p>
+        </div>
+        
+        <div class="row g-4">
+            <!-- Feature 1 -->
+            <div class="col-md-4">
+                <div class="feature-card h-100 p-4 text-center">
+                    <div class="icon-box mb-3">
+                        <i class="fas fa-file-upload fa-3x text-primary"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">1. Upload</h4>
+                    <p class="text-muted">
+                        Ask your question for the AI to process
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card h-100 p-4 text-center">
+                    <div class="icon-box mb-3">
+                        <i class="fas fa-brain fa-3x text-primary"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">2. Process</h4>
+                    <p class="text-muted">
+                        The AI mdel will process your question
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="feature-card h-100 p-4 text-center">
+                    <div class="icon-box mb-3">
+                        <i class="fas fa-comments fa-3x text-primary"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">3. Chat</h4>
+                    <p class="text-muted">
+                        Ask questions naturally. Be free do not be shy
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="info-section py-5 ">
+    <div class="container">
+        <div class="row align-items-center">
+                <ul class="list-unstyled">
+                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> User Authentication</li>
+                    <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> Encrypted Storage</li>
+                </ul>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="info-graphic">
+                    <i class="fas fa-shield-alt fa-10x text-primary opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Final CTA -->
+{% if not current_user.is_authenticated %}
+<section class="cta-section py-5 bg-primary text-white text-center">
+    <div class="container">
+        <h2 class="fw-bold mb-3">Ready to get started?</h2>
+        <p class="lead mb-4">Create an account today and start querying your documents.</p>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg px-5 fw-bold text-primary">
+            Register Now
+        </a>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+.venv/
+uploads/
+uploads/documents/
+uploads/images/
+__pycache__/
+.env
+*.pyc
+app/__pycache__/
+app/authentication/__pycache__/
+app/llm/__pycache__/
+app/maps/__pycache__/
+app/models/__pycache__/
+app/rag/__pycache__/
+app/retrieval/__pycache__/
+app/search/__pycache__/
+app/storage/__pycache__/
+app/upload/__pycache__/

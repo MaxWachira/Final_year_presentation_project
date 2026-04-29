@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+
+{% block title %}Upload - {{ config.APP_NAME }}{% endblock %}
+
+{% block content %}
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<div class="upload-page">
+    <!-- Admin Stats Dashboard -->
+    {% if current_user.role == 'admin' %}
+    <div class="admin-dashboard card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">📊 Upload Analytics</h5>
+            <button class="btn btn-sm btn-outline-primary" id="refresh-stats">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+        </div>
+        <div class="card-body">
+            <div class="row text-center" id="stats-container">
+                <div class="col-md-3">
+                    <div class="stat-box">
+                        <h3 id="stat-images-total">-</h3>
+                        <p class="text-muted">Total Images</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-box">
+                        <h3 id="stat-docs-total">-</h3>
+                        <p class="text-muted">Total Documents</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-box">
+                        <h3 id="stat-embeddings-total">-</h3>
+                        <p class="text-muted">Total Embeddings</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Upload Section -->
+    <div class="card">
+        <div class="card-header">
+            <ul class="nav nav-tabs card-header-tabs" id="uploadTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="image-tab" data-bs-toggle="tab" 
+                            data-bs-target="#image-upload" type="button" role="tab">
+                        🖼️ Upload Images
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="document-tab" data-bs-toggle="tab" 
+                            data-bs-target="#document-upload" type="button" role="tab">
+                        📄 Upload Documents
+                    </button>
+                </li>
+            </ul>
+        </div>
+        
+        <div class="card-body">
+            <div class="tab-content" id="uploadTabContent">
+                
+                <!-- Image Upload Tab -->
+                <div class="tab-pane fade show active" id="image-upload" role="tabpanel">
+                    <div class="upload-zone" id="image-drop-zone">
+                        <i class="fas fa-cloud-upload-alt fa-3x mb-3 text-primary"></i>
+                        <h5>Drag & Drop Images Here</h5>
+                        <p class="text-muted">or</p>
+                        <button class="btn btn-primary" id="browse-images-btn">
+                            <i class="fas fa-folder-open"></i> Browse Files
+                        </button>
+                        <input type="file" id="image-file-input" name="image-file" class="d-none" 
+                               accept="image/png,image/jpeg,image/gif,image/webp" multiple>
+                        <p class="small text-muted mt-2">
+                            Supported: PNG, JPG, JPEG, GIF, WebP • Max: 50MB
+                        </p>
+                    </div>
+                    
+                    <!-- Image Metadata Form -->
+                    <div id="image-metadata-form" class="mt-4 d-none">
+                        <h6>Image Details</h6>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" id="image-description" rows="2" 
+                                      placeholder="Add a description for better search results..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Tags (comma-separated)</label>
+                            <input type="text" class="form-control" id="image-tags" 
+                                   placeholder="e.g., diagram, screenshot, reference">
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-success" id="upload-images-btn">
+                                <i class="fas fa-upload"></i> Upload to Cloudinary
+                            </button>
+                            <button class="btn btn-secondary" id="cancel-images-btn">Cancel</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Image Upload Progress -->
+                    <div id="image-progress" class="mt-4 d-none">
+                        <div class="progress" style="height: 25px;">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                 id="image-progress-bar" role="progressbar" style="width: 0%">
+                                <span id="image-progress-text">Uploading...</span>
+                            </div>
+                        </div>
+                        <div id="image-status-message" class="mt-2 small"></div>
+                    </div>
+                </div>
+                
+                <!-- Document Upload Tab -->
+                <div class="tab-pane fade" id="document-upload" role="tabpanel">
+                   
+                    <div class="upload-zone" id="document-drop-zone">
+                        <i class="fas fa-file-alt fa-3x mb-3 text-primary"></i>
+                        <h5>Drag & Drop Documents Here</h5>
+                        <p class="text-muted">or</p>
+                        <button class="btn btn-primary" id="browse-docs-btn">
+                            <i class="fas fa-folder-open"></i> Browse Files
+                        </button>
+                        <input type="file" id="document-file-input" name="file" class="d-none" 
+                               accept=".docx,.pdf,.txt,.md" multiple>
+                        <p class="small text-muted mt-2">
+                            Supported: DOCX, PDF, TXT, MD • Max: {{ config.MAX_CONTENT_LENGTH // 1024 // 1024 }}MB
+                        </p>
+                    </div>
+                    
+                    <!-- Document Metadata Form -->
+                    <div id="document-metadata-form" class="mt-4 d-none">
+                        <h6>Document Details</h6>
+                        <div class="mb-3">
+                            <label class="form-label">Title</label>
+                            <input type="text" class="form-control" id="document-title" 
+                                   placeholder="Document title (optional)">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" id="document-description" rows="2" 
+                                      placeholder="What is this document about?"></textarea>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-success" id="upload-docs-btn">
+                                <i class="fas fa-upload"></i> Upload & Process
+                            </button>
+                            <button class="btn btn-secondary" id="cancel-docs-btn">Cancel</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Document Upload Progress -->
+                    <div id="document-progress" class="mt-4 d-none">
+                        <div class="progress" style="height: 25px;">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated bg-info" 
+                                 id="document-progress-bar" role="progressbar" style="width: 0%">
+                                <span id="document-progress-text">Processing...</span>
+                            </div>
+                        </div>
+                        <div id="document-status-message" class="mt-2 small"></div>
+                        
+                        <!-- Chunking Progress -->
+                        <div id="document-chunk-progress" class="mt-3 d-none">
+                            <small class="text-muted">Chunking & Embedding:</small>
+                            <div class="progress mt-1" style="height: 10px;">
+                                <div class="progress-bar bg-success" id="chunk-progress-bar" 
+                                     role="progressbar" style="width: 0%"></div>
+                            </div>
+                            <small id="chunk-progress-text" class="text-muted">0/0 chunks</small>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+    
+    <!-- Upload History -->
+    <div class="card mt-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">📋 Recent Uploads</h5>
+            <div class="btn-group btn-group-sm">
+                <button class="btn btn-outline-secondary active" data-filter="all">All</button>
+                <button class="btn btn-outline-secondary" data-filter="image">Images</button>
+                <button class="btn btn-outline-secondary" data-filter="document">Documents</button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div id="upload-history" class="list-group">
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-inbox fa-2x mb-2"></i>
+                    <p>No uploads yet. Start by uploading an image or document!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loader Overlay -->
+<div id="upload-loader" class="loader-overlay d-none">
+    <div class="loader-content">
+        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-3" id="loader-message">Processing...</p>
+    </div>
+</div>
+
+<!-- ✅ CRITICAL: Pass endpoints with correct url_for names -->
+<script>
+    window.uploadConfig = {
+        uploadUrl: "{{ url_for('upload_api.upload_file') }}",
+        statusUrlBase: "{{ url_for('upload_api.check_upload_status', item_id=0) }}".replace('/0', '/__ID__'),
+        adminStatsUrl: "{{ url_for('upload_api.admin_stats') }}"
+    };
+</script>
+{% endblock %}
+
+{% block styles %}
+<style>
+    .upload-page { max-width: 900px; margin: 0 auto; }
+    .upload-zone {
+        border: 3px dashed #dee2e6;
+        border-radius: 12px;
+        padding: 3rem 2rem;
+        text-align: center;
+        background: #f8f9fa;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    .upload-zone:hover, .upload-zone.dragover {
+        border-color: #0d6efd;
+        background: #e7f1ff;
+    }
+    .stat-box {
+        padding: 1rem;
+        background: #f8f9fa;
+        border-radius: 8px;
+        margin-bottom: 1rem;
+    }
+    .stat-box h3 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #0d6efd;
+        margin: 0;
+    }
+    .loader-overlay {
+        position: fixed;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(255,255,255,0.9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+    }
+    .loader-content {
+        text-align: center;
+        padding: 2rem;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    .status-badge {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+        border-radius: 20px;
+    }
+    .status-pending { background: #ffc107; color: #000; }
+    .status-processing { background: #17a2b8; color: #fff; }
+    .status-completed { background: #28a745; color: #fff; }
+    .status-failed { background: #dc3545; color: #fff; }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Chat - Campus Scope{% endblock %}
+
+{% block styles %}
+<!-- Chat-specific styles are in style.css -->
+{% endblock %}
+
+{% block content %}
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<div class="chat-container">
+    <div class="row g-0">
+        <!-- Sidebar - Conversation History -->
+        <div class="col-lg-3 d-none d-lg-block">
+            <div class="sidebar-panel h-100">
+                <div class="sidebar-header p-3 border-bottom">
+                    <h5 class="fw-bold mb-0"><i class="fas fa-history me-2"></i>History</h5>
+                </div>
+                <div class="sidebar-content p-3" id="conversation-list">
+                    <div class="conversation-item active">
+                        <i class="fas fa-comments me-2"></i>
+                        <span>Current Session</span>
+                        <small class="text-muted d-block">Just now</small>
+                    </div>
+                    <!-- More conversations can be loaded dynamically -->
+                </div>
+                <div class="sidebar-footer p-3 border-top">
+                    
+                    <button class="btn btn-outline-primary w-100 btn-sm" id="new-conversation-btn">
+                        <i class="fas fa-plus me-2"></i>New Chat
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Chat Area -->
+        <div class="col-lg-9">
+            <div class="chat-panel h-100">
+                <!-- Chat Header -->
+                <div class="chat-header p-3 border-bottom d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="fw-bold mb-0"><i class="fas fa-robot me-2"></i>RAG Assistant</h5>
+                        <small class="text-muted">Ask questions about masinde muliro university</small>
+                    </div>
+                    <div>
+                        <button class="btn btn-outline-danger btn-sm" id="clear-chat-btn" title="Clear Chat">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chat Messages Container -->
+                <div class="chat-messages" id="chat-messages">
+                    <!-- Welcome Message -->
+                    <div class="message-wrapper message-ai">
+                        <div class="message-avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="message-content">
+                            <div class="message-bubble">
+                                <p class="mb-2">Hello! I'm your assistant ready to help you. just ask 😀🙂</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Typing Indicator (Hidden by default) -->
+                <div class="typing-indicator d-none" id="typing-indicator">
+                    <div class="message-wrapper message-ai">
+                        <div class="message-avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="message-content">
+                            <div class="message-bubble typing">
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                                <span class="dot"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Input Area -->
+                <div class="chat-input-area p-3 border-top">
+                    <form id="chat-form" class="d-flex gap-2">
+                        <div class="flex-grow-1 position-relative">
+                            <textarea 
+                                class="form-control chat-input" 
+                                id="chat-input" 
+                                placeholder="Ask a question about your documents..." 
+                                rows="1"
+                                required
+                            ></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="send-btn">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                    <div class="chat-hints mt-2">
+                        <small class="text-muted">
+                            <i class="fas fa-keyboard me-1"></i>
+                            Press <kbd>Enter</kbd> to send, <kbd>Shift+Enter</kbd> for new line
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Source Citations Modal -->
+<div class="modal fade" id="sourcesModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-book me-2"></i>Source Documents</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="sources-content">
+                <!-- Sources will be populated dynamically -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Chat-specific JavaScript -->
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}
